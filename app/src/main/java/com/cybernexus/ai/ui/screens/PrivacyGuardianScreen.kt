@@ -20,9 +20,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.cybernexus.ai.domain.privacy.model.PrivacySettings
+import com.cybernexus.ai.domain.privacy.repository.PrivacyGuardianRepository
 import com.cybernexus.ai.navigation.NexusNavigator
 import com.cybernexus.ai.ui.components.CyberGlassCard
 import com.cybernexus.ai.ui.components.CyberMiniBadge
@@ -45,16 +49,27 @@ import com.cybernexus.ai.ui.theme.CyberViolet
 import com.cybernexus.ai.ui.theme.GlassBorder
 import com.cybernexus.ai.ui.theme.TextPrimary
 import com.cybernexus.ai.ui.theme.TextSecondary
+import kotlinx.coroutines.launch
 
 @Composable
 fun PrivacyGuardianScreen(
     navigator: NexusNavigator,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    repository: PrivacyGuardianRepository? = null
 ) {
-    var clipboardGuard by remember { mutableStateOf(true) }
-    var trackerBlocking by remember { mutableStateOf(true) }
-    var locationObfuscation by remember { mutableStateOf(false) }
-    var sensorAccessNotice by remember { mutableStateOf(true) }
+    val coroutineScope = rememberCoroutineScope()
+    val repoSettings by repository?.settingsFlow?.collectAsState(initial = repository.getSettings())
+        ?: remember { mutableStateOf(PrivacySettings()) }
+
+    var localClipboardGuard by remember { mutableStateOf(true) }
+    var localTrackerBlocking by remember { mutableStateOf(true) }
+    var localLocationObfuscation by remember { mutableStateOf(false) }
+    var localSensorAccessNotice by remember { mutableStateOf(true) }
+
+    val clipboardGuard = if (repository != null) repoSettings.clipboardGuard else localClipboardGuard
+    val trackerBlocking = if (repository != null) repoSettings.trackerBlocking else localTrackerBlocking
+    val locationObfuscation = if (repository != null) repoSettings.locationObfuscation else localLocationObfuscation
+    val sensorAccessNotice = if (repository != null) repoSettings.sensorAccessNotice else localSensorAccessNotice
 
     val scrollState = rememberScrollState()
 
@@ -119,28 +134,40 @@ fun PrivacyGuardianScreen(
                     title = "Clipboard Snooping Guard",
                     description = "Alerts when background apps read sensitive copied passkeys or tokens",
                     enabled = clipboardGuard,
-                    onClick = { clipboardGuard = !clipboardGuard }
+                    onClick = {
+                        if (repository != null) coroutineScope.launch { repository.updateClipboardGuard(!clipboardGuard) }
+                        else localClipboardGuard = !localClipboardGuard
+                    }
                 )
 
                 PrivacyFeatureRow(
                     title = "Third-Party Ad Tracker Blocker",
                     description = "Disables device advertising ID broadcast and tracker SDK beacons",
                     enabled = trackerBlocking,
-                    onClick = { trackerBlocking = !trackerBlocking }
+                    onClick = {
+                        if (repository != null) coroutineScope.launch { repository.updateTrackerBlocking(!trackerBlocking) }
+                        else localTrackerBlocking = !localTrackerBlocking
+                    }
                 )
 
                 PrivacyFeatureRow(
                     title = "Coarse Location Masking",
                     description = "Reduces geolocation precision for non-navigation background tasks",
                     enabled = locationObfuscation,
-                    onClick = { locationObfuscation = !locationObfuscation }
+                    onClick = {
+                        if (repository != null) coroutineScope.launch { repository.updateLocationObfuscation(!locationObfuscation) }
+                        else localLocationObfuscation = !localLocationObfuscation
+                    }
                 )
 
                 PrivacyFeatureRow(
                     title = "Hardware Sensor Access Notifications",
                     description = "Instant notification whenever microphone, camera, or sensors activate",
                     enabled = sensorAccessNotice,
-                    onClick = { sensorAccessNotice = !sensorAccessNotice }
+                    onClick = {
+                        if (repository != null) coroutineScope.launch { repository.updateSensorAccessNotice(!sensorAccessNotice) }
+                        else localSensorAccessNotice = !localSensorAccessNotice
+                    }
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))

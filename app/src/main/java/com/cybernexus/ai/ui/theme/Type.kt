@@ -1,9 +1,20 @@
 package com.cybernexus.ai.ui.theme
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 val Typography = Typography(
@@ -96,3 +107,58 @@ val Typography = Typography(
         letterSpacing = 0.5.sp
     )
 )
+
+val MonospacePayloadStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontWeight = FontWeight.Normal,
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    letterSpacing = 0.25.sp
+)
+
+val MonospaceTelemetryStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontWeight = FontWeight.Medium,
+    fontSize = 11.sp,
+    lineHeight = 15.sp,
+    letterSpacing = 0.4.sp
+)
+
+val GlassSectionHeaderStyle = TextStyle(
+    fontFamily = FontFamily.SansSerif,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 12.sp,
+    lineHeight = 16.sp,
+    letterSpacing = 1.1.sp
+)
+
+val GlassMetricValueStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontWeight = FontWeight.Bold,
+    fontSize = 22.sp,
+    lineHeight = 28.sp,
+    letterSpacing = 0.25.sp
+)
+
+@Preview(name = "Cybernexus Typography Preview", showBackground = true, backgroundColor = 0xFF070B14)
+@Composable
+fun CyberTypographyPreview() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(CyberNavyDeep)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(text = "Display Large", style = Typography.displayLarge, color = TextPrimary)
+        Text(text = "Headline Large", style = Typography.headlineLarge, color = TextPrimary)
+        Text(text = "Headline Medium", style = Typography.headlineMedium, color = TextPrimary)
+        Text(text = "Headline Small", style = Typography.headlineSmall, color = TextPrimary)
+        Text(text = "Title Large", style = Typography.titleLarge, color = TextPrimary)
+        Text(text = "Title Medium", style = Typography.titleMedium, color = TextPrimary)
+        Text(text = "Body Large", style = Typography.bodyLarge, color = TextSecondary)
+        Text(text = "Body Medium", style = Typography.bodyMedium, color = TextSecondary)
+        Text(text = "Label Large", style = Typography.labelLarge, color = CyberCyan)
+        Text(text = "Monospace: 0x7F03A4BC8E", style = MonospacePayloadStyle, color = CyberCyan)
+    }
+}

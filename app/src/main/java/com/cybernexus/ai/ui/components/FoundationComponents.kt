@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,16 +14,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cybernexus.ai.ui.theme.BorderHighlight
+import com.cybernexus.ai.ui.theme.CornerRadiusBadge
+import com.cybernexus.ai.ui.theme.CornerRadiusMedium
 import com.cybernexus.ai.ui.theme.CyberSuccess
+import com.cybernexus.ai.ui.theme.CybernexusTheme
+import com.cybernexus.ai.ui.theme.DualLayerBorderBrush
+import com.cybernexus.ai.ui.theme.ElectricCyan
+import com.cybernexus.ai.ui.theme.SubsurfaceCanvas
+import com.cybernexus.ai.ui.theme.TextMutedTelemetry
+import com.cybernexus.ai.ui.theme.TextPrimaryIcy
 
 /**
  * Reusable status badge indicating module or compliance state.
@@ -34,18 +45,33 @@ fun StatusBadge(
     modifier: Modifier = Modifier
 ) {
     val badgeColor = if (isSuccess) CyberSuccess else MaterialTheme.colorScheme.error
+    val shape = RoundedCornerShape(CornerRadiusBadge)
 
     Row(
         modifier = modifier
-            .background(badgeColor.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
-            .border(1.dp, badgeColor.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+            .clip(shape)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        badgeColor.copy(alpha = 0.20f),
+                        SubsurfaceCanvas.copy(alpha = 0.78f)
+                    )
+                )
+            )
+            .border(1.dp, badgeColor.copy(alpha = 0.50f), shape)
+            .cyberSpecularHighlight(
+                highlightColor = BorderHighlight.copy(alpha = 0.28f),
+                strokeWidth = 0.75.dp,
+                cornerRadius = CornerRadiusBadge
+            )
             .padding(horizontal = 10.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(6.dp)
-                .background(badgeColor, CircleShape)
+                .clip(CircleShape)
+                .background(badgeColor)
         )
         Text(
             text = text,
@@ -75,18 +101,18 @@ fun InfoRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = TextMutedTelemetry
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+            color = TextPrimaryIcy
         )
     }
 }
 
 /**
- * Clean architectural layer showcase card.
+ * Clean architectural layer showcase card upgraded to 3D GlassCard.
  */
 @Composable
 fun ArchitectureCard(
@@ -96,44 +122,56 @@ fun ArchitectureCard(
     statusText: String,
     modifier: Modifier = Modifier
 ) {
-    Card(
+    GlassCard(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = CardDefaults.outlinedCardBorder()
+        elevation = GlassElevation.Standard,
+        cornerRadius = CornerRadiusMedium,
+        borderBrush = DualLayerBorderBrush,
+        contentPadding = PaddingValues(12.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(12.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = layerName,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                StatusBadge(text = statusText, isSuccess = true)
-            }
-            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = packagePath,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = layerName,
+                style = MaterialTheme.typography.titleMedium,
+                color = ElectricCyan
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = role,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
+            StatusBadge(text = statusText, isSuccess = true)
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = packagePath,
+            style = MaterialTheme.typography.labelMedium,
+            color = TextMutedTelemetry
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = role,
+            style = MaterialTheme.typography.bodyMedium,
+            color = TextPrimaryIcy
+        )
+    }
+}
+
+@Preview(name = "Foundation Components Preview", showBackground = true, backgroundColor = 0xFF050B16)
+@Composable
+fun FoundationComponentsPreview() {
+    CybernexusTheme {
+        Column(modifier = Modifier.padding(16.dp)) {
+            StatusBadge(text = "CRYPTOGRAPHIC INTEGRITY: PASS", isSuccess = true)
+            Spacer(modifier = Modifier.height(10.dp))
+            InfoRow(label = "Security Kernel", value = "Strictly-Local Offline v2.4")
+            Spacer(modifier = Modifier.height(10.dp))
+            ArchitectureCard(
+                layerName = "Domain Layer",
+                packagePath = "com.cybernexus.ai.domain",
+                role = "Business entities and zero-trust orchestration logic.",
+                statusText = "VERIFIED"
             )
         }
     }

@@ -7,17 +7,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,11 +22,34 @@ import com.cybernexus.ai.core.config.AppConfig
 import com.cybernexus.ai.data.model.SystemInfo
 import com.cybernexus.ai.navigation.NavDestination
 import com.cybernexus.ai.ui.components.ArchitectureCard
+import com.cybernexus.ai.ui.components.GlassButton
+import com.cybernexus.ai.ui.components.GlassButtonVariant
+import com.cybernexus.ai.ui.components.GlassCard
+import com.cybernexus.ai.ui.components.GlassChip
+import com.cybernexus.ai.ui.components.GlassElevation
+import com.cybernexus.ai.ui.components.GlassPanel
+import com.cybernexus.ai.ui.components.GlassPanelStyle
+import com.cybernexus.ai.ui.components.GlassProgressIndicator
+import com.cybernexus.ai.ui.components.GlassProgressStyle
+import com.cybernexus.ai.ui.components.GlassTopBar
 import com.cybernexus.ai.ui.components.InfoRow
 import com.cybernexus.ai.ui.components.StatusBadge
+import com.cybernexus.ai.ui.components.cyberMicroGrid
+import com.cybernexus.ai.ui.theme.CornerRadiusTelemetry
+import com.cybernexus.ai.ui.theme.CrystalGlassBorder
+import com.cybernexus.ai.ui.theme.CyberError
+import com.cybernexus.ai.ui.theme.CyberGlass
+import com.cybernexus.ai.ui.theme.CyberSuccess
+import com.cybernexus.ai.ui.theme.GlassSectionHeaderStyle
+import com.cybernexus.ai.ui.theme.ScreenPaddingHorizontal
+import com.cybernexus.ai.ui.theme.Spacing10
+import com.cybernexus.ai.ui.theme.Spacing12
+import com.cybernexus.ai.ui.theme.Spacing16
+import com.cybernexus.ai.ui.theme.SpacingSm
+import com.cybernexus.ai.ui.theme.SpacingXl
 
 /**
- * Temporary Foundation Screen identifying the application as CYBERNEXUS AI,
+ * Foundation Screen identifying the application as CYBERNEXUS AI,
  * displaying foundation status, verified runtime telemetry, and architecture overview.
  */
 @Composable
@@ -41,78 +59,87 @@ fun FoundationScreen(
     onBackClick: (() -> Unit)? = null
 ) {
     val scrollState = rememberScrollState()
+    val glass = CyberGlass
 
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .cyberMicroGrid(gridSize = 16.dp, backgroundColor = glass.canvasBackdrop)
     ) {
+        GlassTopBar(
+            title = AppConfig.APP_NAME,
+            subtitle = AppConfig.APP_TAGLINE,
+            onBackClick = onBackClick,
+            statusBadge = {
+                GlassChip(
+                    label = "API ${systemInfo.apiLevel}",
+                    selected = systemInfo.isMinSdkCompliant,
+                    leadingDot = true,
+                    accentColor = if (systemInfo.isMinSdkCompliant) CyberSuccess else CyberError
+                )
+            }
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .systemBarsPadding()
-                .padding(horizontal = 16.dp)
+                .navigationBarsPadding()
+                .padding(horizontal = ScreenPaddingHorizontal)
                 .verticalScroll(scrollState)
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Spacing16))
 
             if (onBackClick != null) {
-                com.cybernexus.ai.ui.components.CyberSecondaryButton(
-                    text = "← Return to Nexus Command Centre",
+                GlassButton(
+                    text = "Return to Nexus Command Centre",
                     onClick = onBackClick,
+                    variant = GlassButtonVariant.Secondary,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Spacing16))
             }
 
-            // Application Header
-            Text(
-                text = AppConfig.APP_NAME,
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = AppConfig.APP_TAGLINE,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
             // Foundation Status Card
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = CardDefaults.outlinedCardBorder()
+                elevation = GlassElevation.Elevated,
+                hasMicroBrackets = true
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = AppConfig.PHASE_NAME,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        StatusBadge(
-                            text = if (systemInfo.isMinSdkCompliant) "ACTIVE • COMPLIANT" else "NON-COMPLIANT",
-                            isSuccess = systemInfo.isMinSdkCompliant
-                        )
-                    }
+                    Text(
+                        text = AppConfig.PHASE_NAME,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = glass.textPrimary,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatusBadge(
+                        text = if (systemInfo.isMinSdkCompliant) "ACTIVE • COMPLIANT" else "NON-COMPLIANT",
+                        isSuccess = systemInfo.isMinSdkCompliant
+                    )
+                }
 
-                    Spacer(modifier = Modifier.height(12.dp))
-                    HorizontalDivider(color = DividerDefaults.color.copy(alpha = 0.3f))
-                    Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(Spacing12))
 
+                GlassProgressIndicator(
+                    progress = if (systemInfo.isMinSdkCompliant) 1.0f else 0.5f,
+                    style = GlassProgressStyle.Segmented,
+                    segments = 6,
+                    accentColor = glass.cyanAccent,
+                    secondaryColor = glass.violetAccent
+                )
+
+                Spacer(modifier = Modifier.height(Spacing12))
+                HorizontalDivider(color = CrystalGlassBorder)
+                Spacer(modifier = Modifier.height(Spacing12))
+
+                GlassPanel(
+                    style = GlassPanelStyle.Recessed,
+                    cornerRadius = CornerRadiusTelemetry
+                ) {
                     InfoRow(label = "Application ID", value = "com.cybernexus.ai")
                     InfoRow(label = "Architecture", value = AppConfig.ARCHITECTURE_MODEL)
                     InfoRow(label = "Active Nav Route", value = NavDestination.Foundation.route)
@@ -120,29 +147,24 @@ fun FoundationScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Spacing16))
 
             // Live Hardware & Environment Telemetry Card
-            Card(
+            GlassCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                border = CardDefaults.outlinedCardBorder()
+                elevation = GlassElevation.Standard
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = "Device & Toolchain Telemetry",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Device & Toolchain Telemetry",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = glass.cyanAccent
+                )
+                Spacer(modifier = Modifier.height(Spacing10))
 
+                GlassPanel(
+                    style = GlassPanelStyle.Recessed,
+                    cornerRadius = CornerRadiusTelemetry
+                ) {
                     InfoRow(label = "Device Hardware", value = "${systemInfo.manufacturer} ${systemInfo.model}")
                     InfoRow(label = "Android OS", value = systemInfo.codeName)
                     InfoRow(label = "API Level", value = "${systemInfo.apiLevel}")
@@ -154,15 +176,34 @@ fun FoundationScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Spacing16))
 
             // Modular Architecture Scaffolding Overview (R3 Compliance)
-            Text(
-                text = "Modular Architecture Matrix",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "MODULAR ARCHITECTURE MATRIX",
+                        style = GlassSectionHeaderStyle,
+                        color = glass.textPrimary
+                    )
+                    Text(
+                        text = "Verified clean-architecture module boundaries",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = glass.textMuted
+                    )
+                }
+                GlassChip(
+                    label = "6/6 LAYERS",
+                    selected = true,
+                    leadingDot = true,
+                    accentColor = glass.violetAccent
+                )
+            }
+            Spacer(modifier = Modifier.height(SpacingSm))
 
             ArchitectureCard(
                 layerName = "Core Configuration",
@@ -202,11 +243,11 @@ fun FoundationScreen(
             ArchitectureCard(
                 layerName = "UI & Design System",
                 packagePath = "com.cybernexus.ai.ui",
-                role = "Jetpack Compose Material 3 theme, components, and foundation screen",
+                role = "Jetpack Compose 3D Glassmorphism design system and screens",
                 statusText = "INITIALIZED"
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(SpacingXl))
         }
     }
 }

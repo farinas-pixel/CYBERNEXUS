@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for authentication and ownership validation
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // User Profile Security Rules (users/{userId})
+    match /users/{userId} {
+      // Authenticated users can only read their own profile
+      allow read: if isOwner(userId);
+
+      // Authenticated users can create their own profile document
+      // Document ID must match the authenticated UID
+      // Required fields must be validated
+      allow create: if isOwner(userId)
+                    && request.resource.data.uid == userId
+                    && request.resource.data.email is string
+                    && request.resource.data.createdAt != null;
+
+      // Authenticated users can update their own profile
+      // Cannot alter immutable identity fields (uid, createdAt)
+      allow update: if isOwner(userId)
+                    && request.resource.data.uid == resource.data.uid
+                    && request.resource.data.createdAt == resource.data.createdAt;
+
+      // Prevent deletion from client app
+      allow delete: if false;
+    }
+
+    // Default deny-all rule for any other paths or collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -46,3 +46,28 @@ local.properties
 # OS-specific files
 .DS_Store
 Thumbs.db
+
+# Local Firebase configuration
+google-services.json
+app/google-services.json
+
+# AI agent and local planning data
+.agent/
+.gemini/
+.planning/
+
+# Temporary tools and generated compiler files
+antigravity-blender-mcp-main/
+ralph-wiggum-main/
+stitch_ui/
+compile_args.txt
+compile_cp.txt
+compile_test_args.txt
+kc_cp.txt
+test_cp.txt
+test_run_all.txt
+test_run_entire_suite.txt
+
+# Local secrets and credentials
+.env
+.env.*

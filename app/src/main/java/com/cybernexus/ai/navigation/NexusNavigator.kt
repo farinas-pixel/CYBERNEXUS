@@ -59,6 +59,22 @@ class NexusNavigator(
             navigate(destination)
         }
     }
+
+    /**
+     * Navigates directly to any tactical or core destination by route identifier.
+     */
+    fun navigateToRoute(route: String): Boolean {
+        val destination = NavDestination.fromRoute(route) ?: return false
+        navigate(destination)
+        return true
+    }
+
+    /**
+     * Explicit tactical destination navigation helper.
+     */
+    fun navigateTactical(destination: NavDestination) {
+        navigate(destination)
+    }
 }
 
 @Composable

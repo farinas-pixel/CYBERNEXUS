@@ -2,21 +2,23 @@ package com.cybernexus.ai.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,30 +30,55 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.cybernexus.ai.navigation.NavDestination
 import com.cybernexus.ai.navigation.NexusNavigator
-import com.cybernexus.ai.ui.components.CyberGlassCard
-import com.cybernexus.ai.ui.components.CyberMiniBadge
-import com.cybernexus.ai.ui.components.CyberPrimaryButton
 import com.cybernexus.ai.ui.components.CyberTextButton
-import com.cybernexus.ai.ui.components.CyberTextField
-import com.cybernexus.ai.ui.components.CyberTopBar
-import com.cybernexus.ai.ui.theme.CyberCyan
-import com.cybernexus.ai.ui.theme.CyberElectricBlue
-import com.cybernexus.ai.ui.theme.CyberGradientBackground
-import com.cybernexus.ai.ui.theme.CyberNavyCard
-import com.cybernexus.ai.ui.theme.CyberViolet
-import com.cybernexus.ai.ui.theme.GlassBorder
-import com.cybernexus.ai.ui.theme.TextPrimary
-import com.cybernexus.ai.ui.theme.TextSecondary
+import com.cybernexus.ai.ui.components.GlassButton
+import com.cybernexus.ai.ui.components.GlassButtonVariant
+import com.cybernexus.ai.ui.components.GlassCard
+import com.cybernexus.ai.ui.components.GlassChip
+import com.cybernexus.ai.ui.components.GlassElevation
+import com.cybernexus.ai.ui.components.GlassErrorState
+import com.cybernexus.ai.ui.components.GlassInputField
+import com.cybernexus.ai.ui.components.GlassLoadingState
+import com.cybernexus.ai.ui.components.GlassPanel
+import com.cybernexus.ai.ui.components.GlassPanelStyle
+import com.cybernexus.ai.ui.components.GlassTopBar
+import com.cybernexus.ai.ui.components.cyberMicroGrid
+import com.cybernexus.ai.ui.components.cyberSpecularHighlight
+import com.cybernexus.ai.ui.components.glassAmbientShadow
+import com.cybernexus.ai.ui.theme.BorderHighlight
+import com.cybernexus.ai.ui.theme.CornerRadiusLarge
+import com.cybernexus.ai.ui.theme.CornerRadiusMedium
+import com.cybernexus.ai.ui.theme.CrystalGlassBorderBrush
+import com.cybernexus.ai.ui.theme.CyberGlass
+import com.cybernexus.ai.ui.theme.CyberSuccess
+import com.cybernexus.ai.ui.theme.CyberWarning
+import com.cybernexus.ai.ui.theme.DualLayerBorderBrush
+import com.cybernexus.ai.ui.theme.ScreenPaddingHorizontal
+import com.cybernexus.ai.ui.theme.SectionSpacing
+import com.cybernexus.ai.ui.theme.Spacing10
+import com.cybernexus.ai.ui.theme.Spacing12
+import com.cybernexus.ai.ui.theme.Spacing16
+import com.cybernexus.ai.ui.theme.SpacingHero
+import com.cybernexus.ai.ui.theme.SpacingMd
+import com.cybernexus.ai.ui.theme.SpacingSm
+import com.cybernexus.ai.ui.theme.SpacingXl
+import com.cybernexus.ai.ui.theme.SpacingXs
+import com.cybernexus.ai.ui.viewmodel.AuthUiState
+import com.cybernexus.ai.ui.viewmodel.AuthViewModel
 
 @Composable
 fun RegisterScreen(
     navigator: NexusNavigator,
+    authViewModel: AuthViewModel,
     modifier: Modifier = Modifier
 ) {
     var operatorHandle by remember { mutableStateOf("") }
@@ -61,6 +88,8 @@ fun RegisterScreen(
     var selectedTier by remember { mutableStateOf("Personal Shield") }
 
     val scrollState = rememberScrollState()
+    val registerState = authViewModel.registerState
+    val glass = CyberGlass
 
     val tiers = listOf(
         "Personal Shield" to "Comprehensive mobile defenses & privacy audit",
@@ -68,37 +97,68 @@ fun RegisterScreen(
         "Enterprise Nexus" to "Fleet telemetry and advanced threat graphs"
     )
 
+    val isPasskeyTooShort = masterPasskey.isNotEmpty() && masterPasskey.trim().length < 6
+    val isPasskeyMismatch = confirmPasskey.isNotEmpty() && confirmPasskey.trim() != masterPasskey.trim()
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(CyberGradientBackground)
+            .cyberMicroGrid(gridSize = 16.dp, backgroundColor = glass.canvasBackdrop)
     ) {
-        CyberTopBar(
+        GlassTopBar(
             title = "Initialize Shield Account",
             subtitle = "New Operator Provisioning",
-            onBackClick = { navigator.popBackStack() }
+            onBackClick = { navigator.popBackStack() },
+            statusBadge = {
+                GlassChip(
+                    label = "ZERO-TRUST",
+                    selected = true,
+                    leadingDot = true,
+                    accentColor = glass.cyanAccent
+                )
+            }
         )
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .navigationBarsPadding()
                 .verticalScroll(scrollState)
-                .padding(20.dp),
+                .padding(horizontal = ScreenPaddingHorizontal, vertical = SectionSpacing),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(SpacingSm))
 
-            // Emblem
+            // 3D Glass Medallion Emblem
             Box(
                 modifier = Modifier
-                    .size(68.dp)
-                    .background(CyberNavyCard, CircleShape),
+                    .size(72.dp)
+                    .glassAmbientShadow(
+                        elevation = GlassElevation.Elevated,
+                        cornerRadius = 36.dp,
+                        glowColor = glass.cyanAccent
+                    )
+                    .clip(CircleShape)
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                glass.cyanAccent.copy(alpha = 0.24f),
+                                glass.violetAccent.copy(alpha = 0.14f),
+                                glass.subsurfaceWell
+                            )
+                        )
+                    )
+                    .border(1.25.dp, DualLayerBorderBrush, CircleShape)
+                    .cyberSpecularHighlight(
+                        highlightColor = BorderHighlight,
+                        cornerRadius = 36.dp
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Text(text = "🛡️", fontSize = 30.sp)
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(SpacingMd))
 
             Text(
                 text = "Create Security Profile",
@@ -106,144 +166,264 @@ fun RegisterScreen(
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp
                 ),
-                color = TextPrimary
+                color = glass.textPrimary
             )
 
             Text(
                 text = "Deploy your personalized cyber-defense intelligence shield",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
-                modifier = Modifier.padding(top = 4.dp)
+                color = glass.textMuted,
+                modifier = Modifier.padding(top = SpacingXs)
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(Spacing16))
 
-            // Glassmorphic Input Card
-            CyberGlassCard(modifier = Modifier.fillMaxWidth()) {
-                CyberTextField(
+            // Optional Guest Demo Restriction Notice (Submit stays enabled so AuthViewModel enforces Guest block)
+            if (authViewModel.isGuestMode) {
+                GlassPanel(
+                    modifier = Modifier.fillMaxWidth(),
+                    style = GlassPanelStyle.Recessed,
+                    cornerRadius = CornerRadiusMedium,
+                    accentColor = CyberWarning
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        GlassChip(
+                            label = "DEMO MODE",
+                            selected = true,
+                            leadingDot = true,
+                            accentColor = CyberWarning
+                        )
+                        Spacer(modifier = Modifier.width(SpacingSm))
+                        Text(
+                            text = "Exit Guest Demo to provision a live account",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = glass.textPrimary
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(Spacing16))
+            }
+
+            // Error Banner
+            if (registerState is AuthUiState.Error) {
+                GlassErrorState(
+                    title = "Provisioning Failed",
+                    message = registerState.message,
+                    onDismiss = { authViewModel.clearRegisterError() }
+                )
+                Spacer(modifier = Modifier.height(Spacing16))
+            }
+
+            // 3D Glassmorphic Registration Card
+            GlassCard(
+                modifier = Modifier.fillMaxWidth(),
+                elevation = GlassElevation.Elevated,
+                cornerRadius = CornerRadiusLarge,
+                hasMicroBrackets = true
+            ) {
+                GlassInputField(
                     value = operatorHandle,
-                    onValueChange = { operatorHandle = it },
+                    onValueChange = {
+                        operatorHandle = it
+                        authViewModel.clearRegisterError()
+                    },
                     label = "Operator Handle",
-                    placeholder = "e.g. CyberSentinel01"
+                    placeholder = "e.g. CyberSentinel01",
+                    showClearButton = true,
+                    onClear = {
+                        operatorHandle = ""
+                        authViewModel.clearRegisterError()
+                    },
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(SpacingMd))
 
-                CyberTextField(
+                GlassInputField(
                     value = email,
-                    onValueChange = { email = it },
+                    onValueChange = {
+                        email = it
+                        authViewModel.clearRegisterError()
+                    },
                     label = "Security Alert Email",
-                    placeholder = "alerts@cybernexus.ai"
+                    placeholder = "alerts@cybernexus.ai",
+                    showClearButton = true,
+                    onClear = {
+                        email = ""
+                        authViewModel.clearRegisterError()
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    )
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(SpacingMd))
 
-                CyberTextField(
+                GlassInputField(
                     value = masterPasskey,
-                    onValueChange = { masterPasskey = it },
-                    label = "Master Security Passkey",
+                    onValueChange = {
+                        masterPasskey = it
+                        authViewModel.clearRegisterError()
+                    },
+                    label = "Master Security Passkey (Min. 6 chars)",
                     placeholder = "••••••••••••",
-                    isPassword = true
+                    isPassword = true,
+                    isError = isPasskeyTooShort,
+                    errorText = if (isPasskeyTooShort) "Minimum 6 characters required" else null,
+                    supportingText = "Encrypted via Firebase Auth",
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next
+                    )
                 )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(SpacingMd))
 
-                CyberTextField(
+                GlassInputField(
                     value = confirmPasskey,
-                    onValueChange = { confirmPasskey = it },
+                    onValueChange = {
+                        confirmPasskey = it
+                        authViewModel.clearRegisterError()
+                    },
                     label = "Confirm Passkey",
                     placeholder = "••••••••••••",
-                    isPassword = true
+                    isPassword = true,
+                    isError = isPasskeyMismatch,
+                    errorText = if (isPasskeyMismatch) "Passkeys do not match" else null,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            authViewModel.register(email, masterPasskey, confirmPasskey, operatorHandle) {
+                                navigator.navigateAndClear(NavDestination.Dashboard)
+                            }
+                        }
+                    )
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(SectionSpacing))
 
                 Text(
                     text = "Select Defensive Profile",
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = TextPrimary
+                    color = glass.textPrimary
                 )
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(SpacingSm))
 
-                tiers.forEach { (tierName, tierDesc) ->
-                    val isSelected = selectedTier == tierName
-                    val shape = RoundedCornerShape(10.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(SpacingSm)) {
+                    tiers.forEach { (tierName, tierDesc) ->
+                        val isSelected = selectedTier == tierName
 
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clip(shape)
-                            .background(if (isSelected) CyberNavyCard else Color(0x33131D31))
-                            .border(
-                                width = 1.dp,
-                                color = if (isSelected) CyberCyan else GlassBorder,
-                                shape = shape
-                            )
-                            .clickable { selectedTier = tierName }
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(
-                                        if (isSelected) CyberCyan else Color.Transparent,
-                                        CircleShape
-                                    )
-                                    .border(1.5.dp, if (isSelected) CyberCyan else TextSecondary, CircleShape)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text(
-                                    text = tierName,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = if (isSelected) CyberCyan else TextPrimary
+                        GlassCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            elevation = if (isSelected) GlassElevation.Elevated else GlassElevation.Subtle,
+                            cornerRadius = CornerRadiusMedium,
+                            borderBrush = if (isSelected) DualLayerBorderBrush else CrystalGlassBorderBrush,
+                            containerColor = if (isSelected) glass.surfaceElevatedColor else glass.surfaceRecessedColor,
+                            contentPadding = PaddingValues(horizontal = Spacing12, vertical = Spacing10),
+                            hasMicroBrackets = isSelected,
+                            bracketColor = glass.cyanAccent,
+                            onClick = { selectedTier = tierName }
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(16.dp)
+                                        .clip(CircleShape)
+                                        .background(if (isSelected) glass.cyanAccent else Color.Transparent)
+                                        .border(
+                                            width = 1.5.dp,
+                                            color = if (isSelected) glass.cyanAccent else glass.textMuted,
+                                            shape = CircleShape
+                                        )
                                 )
-                                Text(
-                                    text = tierDesc,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = TextSecondary
+                                Spacer(modifier = Modifier.width(Spacing10))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = tierName,
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        color = if (isSelected) glass.cyanAccent else glass.textPrimary
+                                    )
+                                    Text(
+                                        text = tierDesc,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = glass.textMuted
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(SpacingSm))
+                                GlassChip(
+                                    label = if (isSelected) "ACTIVE" else "TIER",
+                                    selected = isSelected,
+                                    leadingDot = isSelected,
+                                    accentColor = glass.cyanAccent
                                 )
                             }
                         }
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(SpacingHero))
 
-                CyberPrimaryButton(
-                    text = "Generate Security Shield",
-                    onClick = { navigator.navigateAndClear(NavDestination.Dashboard) }
-                )
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Boundary Notice
-            CyberGlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                backgroundColor = CyberNavyCard.copy(alpha = 0.5f)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CyberMiniBadge(text = "Phase 2 UI Foundation", color = CyberViolet)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Encrypted Vault Scope",
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = TextPrimary
+                if (registerState is AuthUiState.Loading) {
+                    GlassLoadingState(
+                        message = "Generating Security Shield...",
+                        subtitle = "Provisioning Firebase & Firestore Profile",
+                        modifier = Modifier.fillMaxWidth(),
+                        indicatorSize = 36.dp
+                    )
+                } else {
+                    GlassButton(
+                        text = "Generate Security Shield",
+                        onClick = {
+                            authViewModel.register(email, masterPasskey, confirmPasskey, operatorHandle) {
+                                navigator.navigateAndClear(NavDestination.Dashboard)
+                            }
+                        },
+                        variant = GlassButtonVariant.Primary,
+                        showLaserSweep = true
                     )
                 }
-                Spacer(modifier = Modifier.height(6.dp))
+            }
+
+            Spacer(modifier = Modifier.height(Spacing16))
+
+            // Firestore User Profile Integration Notice
+            GlassPanel(
+                modifier = Modifier.fillMaxWidth(),
+                style = GlassPanelStyle.Recessed,
+                cornerRadius = CornerRadiusMedium,
+                accentColor = CyberSuccess
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlassChip(
+                        label = "Firestore Vault Connected",
+                        selected = true,
+                        leadingDot = true,
+                        accentColor = CyberSuccess
+                    )
+                    Spacer(modifier = Modifier.width(SpacingSm))
+                    Text(
+                        text = "Zero-Knowledge Profile",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = glass.textPrimary
+                    )
+                }
+                Spacer(modifier = Modifier.height(SpacingSm))
                 Text(
-                    text = "Encrypted user profile persistence and biometric key validation are scheduled for Phase 3. Registration inputs establish the defensive architecture parameters.",
+                    text = "Upon creation, user documents are indexed under users/{uid} with server timestamps. Passkeys are handled exclusively through cryptographic hashes; zero plaintext secrets are stored in Firestore.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = glass.textMuted
                 )
             }
 
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(SpacingHero))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -251,17 +431,20 @@ fun RegisterScreen(
             ) {
                 Text(
                     text = "Already an operator?",
-                    color = TextSecondary,
+                    color = glass.textMuted,
                     style = MaterialTheme.typography.bodyMedium
                 )
                 CyberTextButton(
                     text = "Sign In",
-                    onClick = { navigator.navigate(NavDestination.Login) },
-                    color = CyberCyan
+                    onClick = {
+                        authViewModel.clearRegisterError()
+                        navigator.navigate(NavDestination.Login)
+                    },
+                    color = glass.cyanAccent
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(SpacingXl))
         }
     }
 }
