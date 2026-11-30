@@ -23,8 +23,14 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Use preinstalled Android SDK
+        run: |
+          SDK_PATH="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -z "$SDK_PATH" ] || [ ! -d "$SDK_PATH" ]; then
+            echo "Android SDK was not found on the GitHub runner."
+            exit 1
+          fi
+          echo "Using Android SDK at $SDK_PATH"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -57,7 +63,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-debug-${{ github.run_number }}
-          name: CYBERNEXUS Debug APK #${{ github.run_number }}
+          name: "CYBERNEXUS Debug APK #${{ github.run_number }}"
           body: |
             Automated debug build of CYBERNEXUS.
 
