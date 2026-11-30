@@ -45,6 +45,29 @@ jobs:
           fi
           printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > app/google-services.json
           test -s app/google-services.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("app/google-services.json")
+          raw = path.read_bytes()
+          try:
+              data = json.loads(raw.decode("utf-8-sig"))
+          except Exception as exc:
+              raise SystemExit(f"Firebase config is not valid JSON: {exc}")
+          if not isinstance(data, dict):
+              raise SystemExit("Firebase config root must be a JSON object")
+          project_id = data.get("project_info", {}).get("project_id")
+          clients = data.get("client", [])
+          packages = [
+              item.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for item in clients if isinstance(item, dict)
+          ]
+          if project_id != "cybernexus-4db7a":
+              raise SystemExit("Firebase config project_id does not match CYBERNEXUS")
+          if "com.cybernexus.ai" not in packages:
+              raise SystemExit("Firebase config does not contain package com.cybernexus.ai")
+          print(f"Firebase JSON validated: {len(raw)} bytes; project and Android package match.")
+          PY
 
       - name: Build Debug APK
         run: |
